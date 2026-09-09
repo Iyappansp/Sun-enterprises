@@ -1,4 +1,6 @@
 from fastapi import FastAPI, APIRouter
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -76,6 +78,22 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ── Serve React frontend ─────────────────────────────────────────
+FRONTEND_BUILD = Path(__file__).parent.parent / "frontend" / "build"
+
+if FRONTEND_BUILD.exists():
+    # Serve compiled JS/CSS/media assets
+    app.mount(
+        "/static",
+        StaticFiles(directory=str(FRONTEND_BUILD / "static")),
+        name="static",
+    )
+
+    @app.get("/{full_path:path}")
+    async def serve_frontend(full_path: str):
+        """Catch-all: return index.html so React Router handles client-side routing."""
+        return FileResponse(str(FRONTEND_BUILD / "index.html"))
 
 # Configure logging
 logging.basicConfig(
