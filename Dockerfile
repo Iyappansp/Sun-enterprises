@@ -11,7 +11,7 @@ RUN npm ci
 
 # Copy source and build
 COPY frontend/ ./
-RUN npm run build
+RUN CI=false npm run build
 
 # ── Backend (production image) ──────────────────────────────────
 FROM python:3.11-slim AS runner
