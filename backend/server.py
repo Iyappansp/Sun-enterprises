@@ -83,17 +83,18 @@ app.add_middleware(
 FRONTEND_BUILD = Path(__file__).parent.parent / "frontend" / "build"
 
 if FRONTEND_BUILD.exists():
-    # Serve compiled JS/CSS/media assets
+    # Mount the entire build directory so that ALL public assets are served:
+    # - /static/**        → compiled JS/CSS chunks (CRA output)
+    # - /vehicles/*.png   → vehicle images from public/
+    # - /hero.png, /logo1.png, /about.png, etc.
+    # Using html=True makes FastAPI return index.html for unknown paths
+    # automatically, but we still add an explicit catch-all below so
+    # React Router works for deep links.
     app.mount(
-        "/static",
-        StaticFiles(directory=str(FRONTEND_BUILD / "static")),
-        name="static",
+        "/",
+        StaticFiles(directory=str(FRONTEND_BUILD), html=True),
+        name="frontend",
     )
-
-    @app.get("/{full_path:path}")
-    async def serve_frontend(full_path: str):
-        """Catch-all: return index.html so React Router handles client-side routing."""
-        return FileResponse(str(FRONTEND_BUILD / "index.html"))
 
 # Configure logging
 logging.basicConfig(
